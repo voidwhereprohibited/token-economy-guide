@@ -1,0 +1,19 @@
+{
+  "env": {
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "60",
+    "BASH_MAX_OUTPUT_LENGTH": "15000",
+    "MAX_MCP_OUTPUT_TOKENS": "10000"
+  },
+  "permissions": {
+    "deny": ["Read(./node_modules/**)", "Read(./dist/**)", "Read(./**/*.lock)", "Read(./logs/**)", "Read(./.env*)"]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ {
+          "type": "command",
+          "shell": "powershell",
+          "command": "& \"$env:USERPROFILE\\.claude\\hooks\\context-warn.ps1\""
+      } ] }
+    ]
+  }
+}

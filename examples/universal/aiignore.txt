@@ -1,0 +1,14 @@
+# One ignore list. Copy to: .geminiignore, .aiderignore, .cursorignore, repomix --ignore, etc.
+node_modules/
+dist/
+build/
+.venv/
+__pycache__/
+*.lock
+*.min.js
+*.map
+logs/
+*.log
+coverage/
+.env*
+*.pem
