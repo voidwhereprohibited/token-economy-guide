@@ -12,6 +12,39 @@ Linux, macOS and **Windows** (see section 8). Facts checked 4 Nov 2026 against v
 
 **Before you start (prerequisites):** a terminal (Terminal on macOS/Linux, PowerShell on Windows), Node.js 22 LTS or newer for the `npx` tools (Node 18 is end-of-life; claude-hud needs 22.18+), Python 3 for the Linux/macOS hook, and optionally Ollama for local models.
 
+## Contents
+
+**Start here:** new to this? Read [1. Why your credits vanish](#1-why-your-credits-vanish), then set up [2. Universal kit](#2-universal-kit-works-with-every-ai), and see [11. Lessons from running a team of AI bots](#11-lessons-from-running-a-team-of-ai-bots).
+
+- [0. Grok (xAI API) quick wins](#0-grok-xai-api-quick-wins)
+  - For developers calling Grok from their own code.
+- [1. Why your credits vanish](#1-why-your-credits-vanish)
+  - The main reasons usage runs out, for everyone.
+- [2. Universal kit (works with every AI)](#2-universal-kit-works-with-every-ai)
+  - One set of files that works with every AI tool.
+- [3. Claude Code: built-in savings (no installs) [S1][S2][S3]](#3-claude-code-built-in-savings-no-installs-s1s2s3)
+  - Settings Claude Code already has, for Claude Code users.
+- [4. Ranked tools (savings × safety × ease)](#4-ranked-tools-savings--safety--ease)
+  - Third-party tools ranked, with safety notes before you install.
+- [5. Route cheap work to free/local models](#5-route-cheap-work-to-freelocal-models)
+  - Which jobs to send to free or local models.
+- [6. MCP bloat, explained](#6-mcp-bloat-explained)
+  - Why connected MCP servers cost tokens.
+- [7. Weekly 5-minute check](#7-weekly-5-minute-check)
+  - A short weekly routine to spot waste.
+- [8. Windows (PowerShell, copy-paste)](#8-windows-powershell-copy-paste)
+  - Setup steps for Windows users.
+- [9. MCP tool costs, tool by tool](#9-mcp-tool-costs-tool-by-tool)
+  - Tool-by-tool costs, Ollama context, free tiers, and fake token-saver warnings.
+- [10. Troubleshooting](#10-troubleshooting)
+  - Fixes for common errors.
+- [11. Lessons from running a team of AI bots](#11-lessons-from-running-a-team-of-ai-bots)
+  - Habits that cut waste when several bots work together.
+- [12. Creating a bot: existing guides](#12-creating-a-bot-existing-guides)
+  - Existing GitHub guides for building a bot.
+- [Sources](#sources)
+  - The links behind every cited claim.
+
 ---
 
 ## 0. Grok (xAI API) quick wins

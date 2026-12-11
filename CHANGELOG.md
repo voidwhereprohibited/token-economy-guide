@@ -1,6 +1,7 @@
 # Changelog
 ## [Unreleased] - 2026-12-10
 ### Added
+- Added a clickable table of contents at the top of the README.
 - Section 11, three new habits: 9 turn corrections into rules (nightly routine, merge duplicates, add a hard check for repeat mistakes), 10 free AI first (Ollama for text, Cloudflare FLUX.1 schnell for images), 11 search the web for the known fix first. Sources [T8]-[T11], [O2], [CF1], [CF2].
 - Section 12 "Creating a bot: existing guides": a list of 12 existing GitHub guides and templates for building bots and agents, each marked Official or Community.
 ### Changed
