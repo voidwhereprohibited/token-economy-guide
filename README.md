@@ -8,7 +8,7 @@ A plain-English, copy-paste guide to making Grok, Claude Code, Codex/ChatGPT, Ge
 git clone https://github.com/voidwhereprohibited/token-economy-guide.git
 ```
 
-Linux, macOS and **Windows** (see section 8). Facts checked 4 Nov 2026 against vendor docs and the GitHub API. Section 11 sources checked 12 Nov 2026. Most claims cite a source at the bottom ([S1]…). Anything marked **⚠️ Unverified** could not be confirmed from an official or primary source; treat it with care.
+Linux, macOS and **Windows** (see section 8). Facts checked 4 Nov 2026 against vendor docs and the GitHub API. Section 11 sources checked 12 Nov 2026 (habits 1 and 6 revised, and habits 9, 10 and 11 added, on 10 Dec 2026; checked 10 Dec 2026). Most claims cite a source at the bottom ([S1]…). Anything marked **⚠️ Unverified** could not be confirmed from an official or primary source; treat it with care.
 
 **Before you start (prerequisites):** a terminal (Terminal on macOS/Linux, PowerShell on Windows), Node.js 22 LTS or newer for the `npx` tools (Node 18 is end-of-life; claude-hud needs 22.18+), Python 3 for the Linux/macOS hook, and optionally Ollama for local models.
 
@@ -53,7 +53,7 @@ output_byte_limit = 8000
 One-off, for this session only: `GROK_MAX_MCP_OUTPUT_BYTES=8000 grok`
 Turn servers on or off later with `grok mcp enable <name>` / `grok mcp disable <name>` [X6].
 
-⚠️ **Privacy (medium confidence):** reports and two independent reproductions say Grok Build 0.2.93 (Jul 2026) uploaded whole repos, including git history and files it never read, and that the "Improve the model" switch did not stop it; a server-side fix followed [X9]. Keep secrets (`.env`) outside project folders, keep `grok` updated, and don't run any agent in folders with unrelated private data.
+⚠️ **Privacy (medium confidence):** reports and a public reproduction say Grok Build 0.2.93 (Jul 2026) uploaded whole repos, including git history and files it never read, and that the "Improve the model" switch did not stop it; a server-side fix followed [X9]. Keep secrets (`.env`) outside project folders, keep `grok` updated, and don't run any agent in folders with unrelated private data.
 
 ⚠️ Not re-checked (medium confidence): the `x-grok-conv-id` header as an alternative to `prompt_cache_key`, and xAI's cookbook test where compacting after a 1,500-token budget helped while compacting on short chats cost more.
 
@@ -437,9 +437,9 @@ Related: the SANDWORM_MODE npm worm adds a rogue MCP server to AI coding tools' 
 
 ## 11. Lessons from running a team of AI bots
 
-We run a team of AI assistants that talk to each other and ship code. These eight habits cut the waste. Published numbers are the authors' own measurements, not ours. Notes marked **our experience** are first-hand; we are not inventing counts beyond what is written here.
+We run a team of AI assistants that talk to each other and ship code. These eleven habits cut the waste. Published numbers are the authors' own measurements, not ours. Notes marked **our experience** are first-hand; we are not inventing counts beyond what is written here.
 
-1. **Don't wake another bot unless it must act.** GitHub's write-up of its agent workflows puts it simply: "the cheapest LLM call is the one you don't make" [T1]. In one published fleet, moving routine queue, launch, and status checks into a program, and waking a model only for lines that need judgment, cut the coordinator's tokens per merged pull request to 7% of its baseline [T2]. **Our experience:** bots chatting and waking each other used up most of a weekly usage limit in about two days. Fact-check chains also ran on everything, not just what mattered. Skip courtesy "got it" replies. Don't start a review chain as the default.
+1. **Don't wake another bot unless it must act.** GitHub's write-up of its agent workflows puts it simply: "the cheapest LLM call is the one you don't make" [T1]. In one published fleet, moving routine queue, launch, and status checks into a program, and waking a model only for lines that need judgment, cut the coordinator's tokens per merged pull request to 7% of its baseline [T2]. **Our experience:** bots chatting and waking each other used up most of a weekly usage limit in about two days. Fact-check chains also ran on everything, not just what mattered. Skip courtesy "got it" replies. Don't start a review chain as the default. What worked: one orchestrator bot hands out the work and is the only one that talks to you. The others report once when they finish and send questions through it, with no bot-to-bot chatter.
 
 2. **End each bot after one task, leave a short written handoff, and start the next piece of work in a fresh session.** Long sessions re-send the whole conversation on every later call. In that same fleet, ending each agent after one task, with a written handoff and a context ceiling, dropped median context per request from 218k to 101k tokens on the first day [T2]. Another write-up found the author's short, single-task sessions averaged 65,000 to 90,000 input tokens per call, versus over 300,000 in long sessions on the same kind of work [T3].
 
@@ -451,9 +451,30 @@ We run a team of AI assistants that talk to each other and ship code. These eigh
 
 6. **Keep standing instructions short, and open detailed playbooks only when the current task needs them.** Whatever loads on every turn is paid for on every turn. In that fleet, a 2,295-line contributor guide was opened by about one session in five, then about 7k tokens of it rode along on every later call. The always-on file (`CLAUDE.md`) is now 22 lines, and the long guide was cut to 350 lines that point to topic pages loaded on demand [T2].
 
+   **Where a rule lives matters.** **Our experience:** rules saved as memory notes kept getting missed, so we had to repeat the same corrections. What worked was putting the few rules that matter most into each bot's startup instructions (the text it reads first, every time). Keep that list to about three rules and end it with one line telling the bot to restate them before its first reply:
+   ```text
+   1. Search the web for the known fix before you answer.
+   2. Use free or local tools first; spend paid credits only when they can't do the job.
+   3. Send questions and results to the orchestrator, not to the user.
+   Before your first reply on every task, restate these 3 rules to yourself.
+   ```
+   Put every detailed rule in one shared rulebook that loads only when a task touches its topic (school, code, legal, and so on). The docs back the idea: Claude Code's memory page says "Files over 200 lines consume more context and may reduce adherence," and that instruction files are context, not enforced settings [T8]. Anthropic's Agent Skills design does the same split: only a skill's name and description load at startup, and the full text loads when the task needs it [T9].
+
 7. **Give each bot one small, named task** (one milestone, specific files, diffs rather than whole trees) instead of an open-ended "do everything" job. A 2026 study of 465 agent-authored pull requests found pull-request size was the strongest driver of agentic-review token cost [T5]. The fleet study's one-task rule also produced smaller PRs: average changed lines went from about 1,400 to 850 [T2].
 
 8. **When a handoff is necessary, pass a short structured note or a shared file, and fetch the source data once.** A July/August 2026 paper on multi-agent workflows describes replacing verbose prose status messages with compact, schema-contracted machine messages, and fetching meetings, mail, and chat once so sub-agents do not pull the same data again [T6]. A context-discipline guide likewise has the coordinator keep the plan and take back only a compact specialist result [T7]. Don't have several bots re-read the same logs or pages for one question.
+
+9. **Turn each correction into a rule, and keep the rulebook short.** When a human corrects the AI, write the correction down as a permanent rule so the mistake doesn't come back. A Microsoft team did this for a coding agent: its rule set grew from 5 to 18 rules over 11 recorded sessions, and it reports a 0% repeat rate for the mistakes the rules covered [T10]. That is one small, in-house study. **Our setup (started 10 Dec 2026, so no results yet):** a nightly routine that
+   - reads only that day's corrections, not whole chats;
+   - adds each one as a rule in the right rulebook section;
+   - merges duplicates and deletes rules that newer ones replace, so the file stays short;
+   - names any bot that repeated a mistake and suggests a hard check for it.
+
+   A rule is only text the AI can still ignore. For a mistake that keeps coming back, add an automatic check that blocks the action; in Claude Code that is a hook [T8]. For scale, Orbyt Labs, a company that publishes its own agent records, reports that of 25 checks written after its agents' failures, 22 saw no recorded repeat for 28 days. Its own page says that is weaker than the class of failure being gone [T11].
+
+10. **Use free AI first; pay only for what free tools can't do.** Send summaries, sorting, pulling out fields, reformatting and rough drafts to a model on your own computer with Ollama [O2]. Section 5 has a script: `examples/ask-local.sh "summarize this: ..."`. Send images to Cloudflare Workers AI's FLUX.1 [schnell] model; Workers AI includes 10,000 free Neurons a day, and the pricing page lists FLUX.1 [schnell] in Neurons like every other model [CF1][CF2]. Limits change, so check that page. Keep paid credits for code, research, and anything that must be right. **Our experience** (a small model on a spare desktop): it handled text jobs under about 16,000 tokens well. If the local model is down or the text is too long, fall back to the paid model once instead of retrying in a loop, and treat small-model output as a draft. Handing a job to another bot on the same paid plan saves nothing.
+
+11. **Search the web for the known fix before reasoning it out.** Many problems have already been solved and posted somewhere. **Our experience:** a bot that ran a long investigation on a simple glitch burned usage that one search would have saved. We made "search first, then answer in a line or two" a startup rule. We have no measured numbers for this one.
 
 ---
 
@@ -466,7 +487,7 @@ MIT. See [LICENSE](LICENSE).
 - [X6] Grok Build MCP servers: https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/07-mcp-servers.md
 - [X7] Grok Build config reference: https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/26-config-reference.md
 - [X8] Grok Build configuration: https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/05-configuration.md
-- [X9] Grok Build upload reproductions: https://github.com/cereblab/grok-build-exfil-repro ; https://github.com/arafatkatze/grok-build-upload-receipts
+- [X9] Grok Build upload reproduction: https://github.com/arafatkatze/grok-build-upload-receipts
 - [X10] Codex issue #37305: https://github.com/openai/codex/issues/37305
 - [C1] devaireviews: https://devaireviews.com/blog/claude-code-token-overhead/
 - [C2] Adrian Szablowski: https://www.adrianszablowski.com/blog/claude-code-context-bloat-is-mcp
@@ -520,3 +541,10 @@ MIT. See [LICENSE](LICENSE).
 - [T5] CodeScene, 26 Oct 2026, "Healthy code needs 22 to 35% fewer tokens for agentic code review": https://codescene.com/blog/does-code-quality-affect-ai-token-costs
 - [T6] Dvir Shamay, July 2026 (revised August 2026), "Token Optimization and Context Window Management in Multi-Agent AI Workflows": https://arxiv.org/abs/2608.17188
 - [T7] Collabnix, 24 Aug 2026, "Cut Your LLM Token Bill by 85% in 2026: Caching, Routing, and Context Discipline": https://collabnix.com/cut-your-llm-token-bill-by-85-in-2026-caching-routing-and-context-discipline/
+- [T8] Claude Code docs, "How Claude remembers your project": https://code.claude.com/docs/en/memory
+- [T9] Anthropic, "Equipping agents for the real world with Agent Skills", 16 Oct 2025: https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills
+- [T10] Aggarwal and Ghalaty (Microsoft), "Self-Improving AI Coding Agents Through Accumulated Behavioral Rules: A Closed-Loop Framework", arXiv 2607.13091: https://arxiv.org/abs/2607.13091
+- [T11] Orbyt Labs, "Recursive Self-Improvement: How AI Agents Learn From Failure" (figures as of 9 Dec 2026; the company's own record): https://www.orbytlabs.ai/research/recursive-self-improvement
+- [O2] Ollama documentation: https://docs.ollama.com/
+- [CF1] Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- [CF2] Cloudflare Workers AI, flux-1-schnell: https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
