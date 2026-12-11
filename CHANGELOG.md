@@ -1,4 +1,10 @@
 # Changelog
+## [Unreleased] - 2026-12-10
+### Added
+- Section 11, three new habits: 9 turn corrections into rules (nightly routine, merge duplicates, add a hard check for repeat mistakes), 10 free AI first (Ollama for text, Cloudflare FLUX.1 schnell for images), 11 search the web for the known fix first. Sources [T8]-[T11], [O2], [CF1], [CF2].
+### Changed
+- Section 11, habit 1: one orchestrator bot, others report once. Habit 6: put about three rules in startup instructions (with a "restate them" line) and keep detailed rules in a rulebook that loads only when needed.
+
 ## [Unreleased] - 2026-11-12
 ### Added
 - Section 11 "Lessons from running a team of AI bots": eight sourced habits, plus first-hand lessons (bots waking each other used most of a weekly limit in about two days; raw scan logs; review chains on everything; a shipped app failed because prerequisites weren't auto-installed).
