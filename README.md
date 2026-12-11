@@ -476,6 +476,25 @@ We run a team of AI assistants that talk to each other and ship code. These elev
 
 11. **Search the web for the known fix before reasoning it out.** Many problems have already been solved and posted somewhere. **Our experience:** a bot that ran a long investigation on a simple glitch burned usage that one search would have saved. We made "search first, then answer in a line or two" a startup rule. We have no measured numbers for this one.
 
+## 12. Creating a bot: existing guides
+
+Here are 12 existing GitHub guides and templates for building bots and agents. Official ones are marked. For the cost of running bots, see [section 11](#11-lessons-from-running-a-team-of-ai-bots).
+
+- [anthropics/claude-cookbooks](https://github.com/anthropics/claude-cookbooks): Anthropic's own working code for tool use, agents, caching and evals. (Official)
+- [openai/openai-agents-python](https://github.com/openai/openai-agents-python): OpenAI's lightweight agent kit, with runnable examples. (Official)
+- [microsoft/ai-agents-for-beginners](https://github.com/microsoft/ai-agents-for-beginners): Beginner course; plain lessons, not just code. (Official)
+- [anthropics/skills](https://github.com/anthropics/skills): Shows how to package instructions as skills that load only when needed. (Official)
+- [openai/openai-cookbook](https://github.com/openai/openai-cookbook): Large library of examples and how-tos for the OpenAI API. (Official)
+- [google/adk-recipes](https://github.com/google/adk-recipes): Large set of agent samples for Google's Agent Development Kit, in Google's GitHub org. Its README says it is "Not an officially supported Google product"; some recipes are community-contributed. (Official org)
+- [agentsmd/agents.md](https://github.com/agentsmd/agents.md): The cross-tool standard for agent instruction files. (Community)
+- [humanlayer/12-factor-agents](https://github.com/humanlayer/12-factor-agents): Short read on design principles for reliable agents. (Community)
+- [Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps): Big collection of copy-and-modify templates. The README promotes the author's tutorial site. (Community)
+- [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code): Curated list of Claude Code skills, hooks and commands. License CC BY-NC-ND, not open source. (Community)
+- [strands-agents/samples](https://github.com/strands-agents/samples): Official AWS starting point, built with the Strands Agents SDK. (Official)
+- [huggingface/agents-course](https://github.com/huggingface/agents-course): Free structured course on building agents. (Official)
+
+Stars and activity checked 10 Dec 2026.
+
 ---
 
 ## License
