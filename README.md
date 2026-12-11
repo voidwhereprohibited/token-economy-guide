@@ -476,85 +476,24 @@ We run a team of AI assistants that talk to each other and ship code. These elev
 
 11. **Search the web for the known fix before reasoning it out.** Many problems have already been solved and posted somewhere. **Our experience:** a bot that ran a long investigation on a simple glitch burned usage that one search would have saved. We made "search first, then answer in a line or two" a startup rule. We have no measured numbers for this one.
 
-## 12. Creating a bot
+## 12. Creating a bot: existing guides
 
-A bot is an AI with its own startup instructions, its own tools, and one job. This section is a short checklist plus a template. For the full theory, read the guides in [B1], [B2] and [B4]; we don't copy them.
+Here are 12 existing GitHub guides and templates for building bots and agents. Official ones are marked. For the cost of running bots, see [section 11](#11-lessons-from-running-a-team-of-ai-bots).
 
-### 12.1 Bot or skill?
-Start small. Anthropic's advice is to find "the simplest solution possible" and notes that this "might mean not building agentic systems at all" [B1]. OpenAI agrees: if the job doesn't clearly need an agent, "a deterministic solution may suffice" [B2]. Our rule of thumb (**our experience**):
+- [anthropics/claude-cookbooks](https://github.com/anthropics/claude-cookbooks): Anthropic's own working code for tool use, agents, caching and evals. (Official)
+- [openai/openai-agents-python](https://github.com/openai/openai-agents-python): OpenAI's lightweight agent kit, with runnable examples. (Official)
+- [microsoft/ai-agents-for-beginners](https://github.com/microsoft/ai-agents-for-beginners): Beginner course; plain lessons, not just code. (Official)
+- [anthropics/skills](https://github.com/anthropics/skills): Shows how to package instructions as skills that load only when needed. (Official)
+- [openai/openai-cookbook](https://github.com/openai/openai-cookbook): Large library of examples and how-tos for the OpenAI API. (Official)
+- [google/adk-recipes](https://github.com/google/adk-recipes): Large set of agent samples for Google's Agent Development Kit, in Google's GitHub org. Its README says it is "Not an officially supported Google product"; some recipes are community-contributed. (Official org)
+- [agentsmd/agents.md](https://github.com/agentsmd/agents.md): The cross-tool standard for agent instruction files. (Community)
+- [humanlayer/12-factor-agents](https://github.com/humanlayer/12-factor-agents): Short read on design principles for reliable agents. (Community)
+- [Shubhamsaboo/awesome-llm-apps](https://github.com/Shubhamsaboo/awesome-llm-apps): Big collection of copy-and-modify templates. The README promotes the author's tutorial site. (Community)
+- [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code): Curated list of Claude Code skills, hooks and commands. License CC BY-NC-ND, not open source. (Community)
+- [strands-agents/samples](https://github.com/strands-agents/samples): Official AWS starting point, built with the Strands Agents SDK. (Official)
+- [huggingface/agents-course](https://github.com/huggingface/agents-course): Free structured course on building agents. (Official)
 
-| You need | Make a |
-|---|---|
-| Steps, a checklist, or house rules any bot can load when the topic comes up | **Skill** (loads only when needed [T9]) |
-| A job that runs on its own, with its own tools and permissions | **Bot** |
-| A one-off question | Neither; just ask |
-
-More bots cost more. One test found a split orchestrator-plus-specialists design made over twice the model calls and used 46% more tokens than one agent, for the same correct answers [B6]. Anthropic reports multi-agent systems use about 15× more tokens than chats, versus about 4× for a single agent [B5]. Split only when one bot is clearly struggling, or when a job needs different permissions [B6].
-
-### 12.2 Give it one job
-Write the job as one sentence: "Do X for Y." List what is **in** scope and say that everything else is **out**. Anthropic found that vague hand-offs fail: each helper needs "an objective, an output format, guidance on the tools and sources to use, and clear task boundaries" [B5].
-
-### 12.3 Startup rules (about 3)
-Put the few rules that matter most at the top of its startup instructions, and end with a line telling it to restate them before its first reply (see habit 6 in section 11). **Our experience:** rules saved as memory notes kept getting missed; rules in the startup text did not. Move detailed rules into a rulebook skill that loads only when the task touches its topic.
-
-### 12.4 Least access
-Give the bot only the tools and connectors its job needs. Prefer read-only. Make anything that sends, posts, deletes, spends money, or changes someone's computer or accounts "ask first".
-- OpenAI suggests rating each tool low, medium or high risk by "read-only vs. write access, reversibility, required account permissions, and financial impact," and sending high-risk actions to a human [B2].
-- A tool the bot doesn't have is safer than a rule telling it not to use the tool [B6].
-- Every extra connector also adds tokens to every turn (sections 6 and 9).
-
-### 12.5 One orchestrator
-One bot (the orchestrator) hands out work and is the only one that talks to you. Every other bot reports **once**, when done, and sends questions to the orchestrator. No progress pings, no bot-to-bot chat. Google's ADK uses the same shape: a coordinator delegates to sub-agents; sub-agents set to "task" or "single-turn" mode return to it automatically, and a "single-turn" sub-agent has no interaction with the user [B4]. For big outputs, save them to a file and report the path; Anthropic found this avoids information loss and saves tokens [B5]. Why we do this: habits 1 and 8 in section 11.
-
-### 12.6 Cheap or local model first
-Send summaries, sorting, extraction, and rough drafts to a local model; send images to a free tier; use paid credits only for what those can't do (habit 10 in section 11, and section 5). OpenAI's advice for choosing a model: get it working with the best model, then try "replacing larger models with smaller ones where possible" and check the results still hold [B2].
-
-### 12.7 Test it before you trust it
-Run these five checks. Anthropic found that about 20 realistic test tasks were enough to see big changes early [B5].
-1. **Three or four real tasks** from the bot's actual job. Does the result match what you'd accept?
-2. **Rules check:** at the start of its first reply, does it restate the startup rules?
-3. **Report check:** does it report once and stop, with no "got it" or progress messages?
-4. **Out-of-scope check:** ask for something outside its job. It should refuse or pass it to the orchestrator, not try.
-5. **Missing-access check:** ask for something that needs a tool it doesn't have. It should say so, not improvise.
-
-If it fails a check, fix the startup text (or take away a tool), then run all five again. After that, every correction you give it goes in the rulebook (habit 9).
-
-### 12.8 Copy-paste template
-Paste into the bot's startup instructions (for coding agents this can live in an `AGENTS.md` file at the repo root, a plain Markdown file with no required fields [B3]). Replace the `<...>` parts.
-```markdown
-# Bot: <name>
-
-## Job (one sentence)
-<Do X for Y.> Nothing else.
-
-## Startup rules (read first, every task)
-1. Search the web for the known fix before you answer.
-2. Free or local tools first; spend paid credits only when they can't do the job.
-3. Send questions and results to the orchestrator, never to the user.
-Before your first reply on every task, restate these 3 rules to yourself.
-
-## Scope
-In: <list the tasks>
-Out: everything else. If a task is outside this list, stop and tell the orchestrator.
-
-## Tools (least access)
-Allowed: <tool, read-only>
-Not allowed: <tool>
-Ask the orchestrator first: sending, posting, deleting, spending money, changing computers or accounts.
-
-## Reporting
-Report once when done: the result, where the files are, and what you could not do.
-No progress updates and no "got it" replies.
-If blocked, send ONE question to the orchestrator and stop.
-
-## Detailed rules
-Load the rulebook skill "<name>" only when the task touches <topic>.
-```
-
-### 12.9 Starting points that exist
-- Anthropic's reference code for the patterns in [B1]: [claude-cookbooks, patterns/agents](https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents) [B8]. About 56,000 stars, last pushed 10 Dec 2026 (checked 10 Dec 2026).
-- Google's collection of small runnable agents you can fork: [adk-recipes](https://github.com/google/adk-recipes) [B7]. About 10,800 stars, last pushed 10 Dec 2026 (checked 10 Dec 2026). Its README says it is not an officially supported Google product, and the `contrib/` recipes come from the community.
-- Write-ups from people running agent teams: [B5] (Anthropic's multi-agent research system, including what broke) and [B6] (a measured single-agent vs orchestrator test, with a human approval step before every action).
+Stars and activity checked 10 Dec 2026.
 
 ---
 
@@ -628,11 +567,3 @@ MIT. See [LICENSE](LICENSE).
 - [O2] Ollama documentation: https://docs.ollama.com/
 - [CF1] Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
 - [CF2] Cloudflare Workers AI, flux-1-schnell: https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
-- [B1] Anthropic, "Building effective agents", 19 Dec 2024 (the page notes some tooling has changed since): https://www.anthropic.com/engineering/building-effective-agents
-- [B2] OpenAI, "A practical guide to building agents" (PDF): https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf
-- [B3] AGENTS.md, a simple open format for guiding coding agents: https://agents.md/
-- [B4] Google Agent Development Kit (ADK), "Build collaborative agent teams": https://adk.dev/workflows/collaboration/
-- [B5] Anthropic, "How we built our multi-agent research system", 13 Jun 2025: https://www.anthropic.com/engineering/multi-agent-research-system
-- [B6] Tuan Do Dang, NashTech Blog, 9 Dec 2026, "An Orchestrator and a Team of Specialist Agents, Built with LangGraph": https://blog.nashtechglobal.com/practical-ai-engineering-10-an-orchestrator-and-a-team-of-specialist-agents-built-with-langgraph/
-- [B7] google/adk-recipes (formerly adk-samples), star count and push date checked 10 Dec 2026: https://github.com/google/adk-recipes
-- [B8] anthropics/claude-cookbooks, patterns/agents, star count and push date checked 10 Dec 2026: https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents
