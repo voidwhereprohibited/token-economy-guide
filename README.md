@@ -125,13 +125,15 @@ Files in [`examples/universal/`](examples/universal/). One set of files, every t
 | `PROMPTS.md` | "End chat" and "start fresh" prompts that work in any AI |
 | `aiignore.txt` | One ignore list to copy into each tool's ignore file |
 | `setup-universal.sh` | Creates all of the above, never overwrites |
-| `count-tokens.sh` | Rough token count of any file |
+| `count-tokens.sh` | Rough token count of any file (see the note below) |
 
 ```bash
 cd ~/your-project
 bash /path/to/token-economy-guide/examples/universal/setup-universal.sh
 bash /path/to/token-economy-guide/examples/universal/count-tokens.sh AGENTS.md HANDOFF.md
 ```
+
+**How rough is the count?** It assumes about 2.5 characters per token for current Claude models and about 4 for other models. Claude 4.7 and later produce roughly 30% more tokens for the same text than older Claude models did [S20]. Checked against Claude Code's own `/context` estimate on 11 files (21 Dec 2026, Claude Code 2.1.354, Opus 5.6), the Claude figure was within about 20% on ten and a third too low on a JSON file. The old rule of 4 characters per token was 30% to 58% too low. For a better number, run `/context`.
 
 **Which tool reads what (verified):**
 
@@ -187,7 +189,7 @@ cp ~/.claude/settings.json ~/.claude/settings.json.bak 2>/dev/null
 # Merge examples/hooks/settings.json into ~/.claude/settings.json by hand. Don't overwrite.
 ```
 
-`context-warn.sh` is a `UserPromptSubmit` hook. It reads `transcript_path` from the hook input [S10] and asks Claude to warn you once the transcript passes 400 KB.
+`context-warn.sh` is a `UserPromptSubmit` hook. It reads `transcript_path` from the hook input [S10] and asks Claude to warn you once the transcript passes 400 KB. That limit is a starting point, not a measured threshold, and it may be too low: in one check (Claude Code 2.1.354, Dec 2026) a short session's transcript was already 860 KB. If it warns too early, raise the limit at the top of the script.
 
 **Codex:** `/new` starts a fresh chat and `/compact` summarizes; `/status` and `/usage` show token use [S5b]. Keep `AGENTS.md` short.
 
@@ -195,25 +197,36 @@ cp ~/.claude/settings.json ~/.claude/settings.json.bak 2>/dev/null
 
 ## 4. Ranked tools (savings × safety × ease)
 
-Stars and last push were read from each tool's linked GitHub repo page on 4 Nov 2026; check the repo for current numbers. ⚠️ **Savings figures are the maintainers' own claims, not independently tested**, unless marked. The only independent test we found [S19] (one task, April 2026, old Claude Code 2.1.116) saw results from −5% to −43% per tool; rtk was not measured on that task. Your results will differ.
+Stars and last push were read from each tool's linked GitHub repo page on 4 Nov 2026; check the repo for current numbers. The Ponytail, rtk and caveman rows were re-read on 21 Dec 2026, and the ranking was updated that day. ⚠️ **Savings figures are the maintainers' own claims, not independently tested**, unless marked.
+
+**Independent tests we found.** They disagree, and the tools have changed since, so treat them as a guide and measure your own use (section 7):
+
+| Test | Setup | Ponytail | rtk | caveman |
+|---|---|---|---|---|
+| JetBrains, Jul 2026 [J1][J2][J3] | 80 to 86 SkillsBench tasks per tool, Claude Code 2.1.200/2.1.201, Sonnet 5 | Median cost −10.3%, though the interval just touches zero (v4.8.4, forced on: it never switched itself on in 10 sessions) | Median cost +7.6% at low effort, no change at high effort (v0.43.0) | 8.5% fewer output tokens (forced on for every reply); total cost unclear because one task skewed it |
+| Kontext, Nov 2026 [J4] | 22 coding tickets × 5 runs, Claude Code 2.1.296, Opus 5.5 | Not tested | Cost +3.7% (not a reliable difference) | Cost +6.9% (not a reliable difference); +14.1% in long sessions |
+| Computing for Geeks, Apr 2026 [S19] | One read-only task, one run per tool, Claude Code 2.1.116, Sonnet 4.5 | Not tested | No figure reported | About −37% total tokens; the author says this task flatters it |
+
+Kontext concluded that none of the five token-saving tools it tested reliably cut coding costs. It sells spend-management software, so it has an interest in the topic.
 
 | # | Tool | ★ | Last push | License | Saves | Install | Security notes |
 |---|---|---|---|---|---|---|---|
 | 1 | **Universal kit + habits** (above) | – | – | – | Goes after the re-read cost directly | none | Nothing to install |
 | 2 | [ccusage/ccusage](https://github.com/ccusage/ccusage) | 19.2k | 2026-11-04 | MIT (npm) | Measures, doesn't cut. Covers Claude, Codex, Gemini CLI, **Antigravity**, Grok Build CLI and more [S11] | `npx ccusage@20.0.48` | Author ryoppippi ([npm page](https://www.npmjs.com/package/ccusage)); reads local logs only. Its pricing table comes from a public JSON data file. |
-| 3 | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | 85.5k | 2026-11-04 | Apache-2.0 CLI + BUSL-1.1 engine | Up to ~90% less shell output (claim) [S12] | Easy; `rtk init` adds a PreToolUse hook | Installer checks SHA-256 since Sep 2026 [S13]. Telemetry is opt-in [S14]; set `RTK_TELEMETRY_DISABLED=1` anyway. A v0.39.0 binary shipped an embedded telemetry token; issue #1784 is still open [S15]. Install rtk via winget/its installer, **not** `cargo install rtk` (that is an unrelated crate). Pin the version with `RTK_VERSION`. |
-| 4 | [jarrodwatts/claude-hud](https://github.com/jarrodwatts/claude-hud) | 29.1k | 2026-11-03 | MIT | Shows context %, rate limits and tools live, so you know when to `/clear` | `/plugin marketplace add jarrodwatts/claude-hud` | Status line only; asks before changing settings. Needs Node 22.18+. |
+| 3 | [jarrodwatts/claude-hud](https://github.com/jarrodwatts/claude-hud) | 29.1k | 2026-11-03 | MIT | Shows context %, rate limits and tools live, so you know when to `/clear` | `/plugin marketplace add jarrodwatts/claude-hud` | Status line only; asks before changing settings. Needs Node 22.18+. |
+| 4 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 218k | 2026-12-14 | MIT | Tells the AI to write the least code that works. **Independent test: median cost −10.3%** [J1]; the maintainer claims −26%. Best for coding; it adds its rules to every session, so it may not pay off in short chats without code | Two separate prompts: `/plugin marketplace add DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail` | Installs hooks that run Node at session start, on each prompt and for subagents, so Node must be on your PATH. Keeps a per-project task log by default; its webhook is empty (off) by default [J5]. Turn it off with `/ponytail off`. The test used v4.8.4; the current version is 5.4.0. |
 | 5 | [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) | 76.5k | 2026-11-01 | MIT | Pre-indexed code graph, so the AI reads fewer files | `npm i -g @colbymchenry/codegraph` | Type the scoped name exactly: an unrelated unscoped `codegraph` package exists on npm. Prefer npm over its [`curl\|sh` installer](https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh) (the install.sh downloads the latest release by default and we found no checksum step; pin with `CODEGRAPH_VERSION`). Open issues: the bundled Node runtime is stale ([#3219](https://github.com/colbymchenry/codegraph/issues/3219)) and a CVE report on the bundled `node.exe` ([#2959](https://github.com/colbymchenry/codegraph/issues/2959)). |
-| 6 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | 117k | 2026-11-04 | Apache-2.0 | Terse output style plus input compression; works across 30+ agents ([its INSTALL.md](https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md)) | Skill only (recommended): `npx skills add JuliusBrussee/caveman -g` | The one-command `npx @caveman-ai/cli` installer finds your agents and logins and turns on all parts, **including a proxy**; use the skill-only command instead. Its own README says `/caveman` saves only ~3% more than a plain "be concise" prompt (median). |
-| 7 | [oraios/serena](https://github.com/oraios/serena) | 31.1k | 2026-10-28 | **GPL-3.0-or-later** (the app; SolidLSP is MIT) [S16] | Symbol-level lookup instead of whole files | Medium (uvx + MCP) | Established company (Oraios AI). Enable per project. |
-| 8 | [yamadashy/repomix](https://github.com/yamadashy/repomix) | 29.2k | 2026-11-03 | MIT | `--compress` packs a repo for web chats (Gemini/ChatGPT/Grok) | `npx repomix@1.18.1 --compress` | Reputable. Add `.env*` to ignores. |
-| 9 | [ollama/ollama](https://github.com/ollama/ollama) | 186k | 2026-11-04 | MIT | Tasks you run on **local** models cost no credits (its cloud models do cost). Runs Claude Code (`ollama launch claude`) and Codex (`codex --oss`) on local models [S17] | Download from https://ollama.com/download | Keep port 11434 private. For agents, Ollama's docs say to use a 64k+ context window [S17]. On an ordinary laptop, use local models for Q&A, not agent coding. |
-| 10 | [getagentseal/codeburn](https://github.com/getagentseal/codeburn) | 11.7k | 2026-11-03 | MIT | Usage tracker; its "optimize" lists files re-read every turn and unused MCP servers; `guard` sets spending caps | `npx codeburn` | Newer project. `guard install` adds Claude Code hooks (warn at $5, stop at $15 by default, per its README); read them before use. |
-| 11 | [upstash/context7](https://github.com/upstash/context7) | 64.2k | 2026-11-04 | MIT | Fetches only the library docs needed, instead of web browsing | MCP | Company-backed; it is a remote service, so your queries leave your machine. |
-| 12 | [tirth8205/code-review-graph](https://github.com/tirth8205/code-review-graph) | 32.6k | 2026-10-29 | MIT | PR review reads only affected files | `pipx install code-review-graph` | Its `code-review-graph install` writes MCP entries, hooks and skills into every AI tool it detects (per its README); back configs up first. |
-| 13 | [Aider-AI/aider](https://github.com/Aider-AI/aider) | 49.9k | 2026-05-22 | Apache-2.0 | Repo-map sends a compact outline; works with Ollama | `pipx install aider-chat` | Reputable; slower updates in 2026. |
-| 14 | [mufeedvh/code2prompt](https://github.com/mufeedvh/code2prompt) | 7.7k | 2026-11-03 | MIT | Hand-picked files plus a token count, for web chats | easy | Fine. |
-| 15 | [microsoft/LLMLingua](https://github.com/microsoft/LLMLingua) | 6.8k | 2026-09-10 | MIT | Research-grade prompt compression for your own API scripts | hard | Safe, but it doesn't help subscription chat apps. |
+| 6 | [oraios/serena](https://github.com/oraios/serena) | 31.1k | 2026-10-28 | **GPL-3.0-or-later** (the app; SolidLSP is MIT) [S16] | Symbol-level lookup instead of whole files | Medium (uvx + MCP) | Established company (Oraios AI). Enable per project. |
+| 7 | [yamadashy/repomix](https://github.com/yamadashy/repomix) | 29.2k | 2026-11-03 | MIT | `--compress` packs a repo for web chats (Gemini/ChatGPT/Grok) | `npx repomix@1.18.1 --compress` | Reputable. Add `.env*` to ignores. |
+| 8 | [ollama/ollama](https://github.com/ollama/ollama) | 186k | 2026-11-04 | MIT | Tasks you run on **local** models cost no credits (its cloud models do cost). Runs Claude Code (`ollama launch claude`) and Codex (`codex --oss`) on local models [S17] | Download from https://ollama.com/download | Keep port 11434 private. For agents, Ollama's docs say to use a 64k+ context window [S17]. On an ordinary laptop, use local models for Q&A, not agent coding. |
+| 9 | [getagentseal/codeburn](https://github.com/getagentseal/codeburn) | 11.7k | 2026-11-03 | MIT | Usage tracker; its "optimize" lists files re-read every turn and unused MCP servers; `guard` sets spending caps | `npx codeburn` | Newer project. `guard install` adds Claude Code hooks (warn at $5, stop at $15 by default, per its README); read them before use. |
+| 10 | [upstash/context7](https://github.com/upstash/context7) | 64.2k | 2026-11-04 | MIT | Fetches only the library docs needed, instead of web browsing | MCP | Company-backed; it is a remote service, so your queries leave your machine. |
+| 11 | [tirth8205/code-review-graph](https://github.com/tirth8205/code-review-graph) | 32.6k | 2026-10-29 | MIT | PR review reads only affected files | `pipx install code-review-graph` | Its `code-review-graph install` writes MCP entries, hooks and skills into every AI tool it detects (per its README); back configs up first. |
+| 12 | [Aider-AI/aider](https://github.com/Aider-AI/aider) | 49.9k | 2026-05-22 | Apache-2.0 | Repo-map sends a compact outline; works with Ollama | `pipx install aider-chat` | Reputable; slower updates in 2026. |
+| 13 | [mufeedvh/code2prompt](https://github.com/mufeedvh/code2prompt) | 7.7k | 2026-11-03 | MIT | Hand-picked files plus a token count, for web chats | easy | Fine. |
+| 14 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | 128k | 2026-12-16 | Apache-2.0 | Terse output style plus input compression. **Independent tests: 8.5% fewer output tokens [J3], but no reliable cost saving [J4].** Works across 30+ agents ([its INSTALL.md](https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md)) | Skill only (recommended): `npx skills add JuliusBrussee/caveman -g` | The one-command `npx @caveman-ai/cli` installer finds your agents and logins and turns on all parts, **including a proxy**; use the skill-only command instead. Its own README says `/caveman` saves only ~3% more than a plain "be concise" prompt (median). |
+| 15 | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | 90.6k | 2026-12-18 | Apache-2.0 CLI + BUSL-1.1 engine | Up to ~90% less shell output (claim) [S12]. **Independent tests found no reliable cost saving** with Claude Code [J2][J4] | Easy; `rtk init` adds a PreToolUse hook | Installer checks SHA-256 since Sep 2026 [S13]. Telemetry is opt-in [S14]; set `RTK_TELEMETRY_DISABLED=1` anyway. A v0.39.0 binary shipped an embedded telemetry token; issue #1784 is still open [S15]. Install rtk via winget/its installer, **not** `cargo install rtk` (that is an unrelated crate). Pin the version with `RTK_VERSION`. |
+| 16 | [microsoft/LLMLingua](https://github.com/microsoft/LLMLingua) | 6.8k | 2026-09-10 | MIT | Research-grade prompt compression for your own API scripts | hard | Safe, but it doesn't help subscription chat apps. |
 
 **Watch list (promising, not yet trusted):**
 - **pxpipe**: renders text as images.
@@ -293,7 +306,7 @@ winget comes with Windows 10 (1809+) and Windows 11 [W1]. Open a **new** PowerSh
 winget install --id OpenJS.NodeJS.LTS --exact      # Node + npm (for ccusage, repomix, codeburn)
 winget install --id Git.Git --exact                # optional: gives Claude Code its Bash tool
 winget install --id Ollama.Ollama --exact          # local models
-winget install --id rtk-ai.rtk --exact             # rtk (shell-output compression)
+winget install --id rtk-ai.rtk --exact             # rtk (optional; see the test results in section 4)
 winget install --id BurntSushi.ripgrep.MSVC --exact  # ripgrep (fast search; optional)
 node -v; npm -v; ollama --version; rtk --version
 ```
@@ -352,7 +365,7 @@ Copy-Item examples\windows\context-warn.ps1 "$env:USERPROFILE\.claude\hooks\"
 Copy-Item "$env:USERPROFILE\.claude\settings.json" "$env:USERPROFILE\.claude\settings.json.bak" -ErrorAction SilentlyContinue
 notepad "$env:USERPROFILE\.claude\settings.json"   # merge in examples\windows\settings.json by hand
 ```
-The Windows `settings.json` sets `"shell": "powershell"` on the hook, so it runs without Git Bash [W8]. Type `/hooks` in Claude Code to confirm it's listed.
+The Windows `settings.json` sets `"shell": "powershell"` on the hook, so it runs without Git Bash [W8]. You don't need to change your PowerShell execution policy for it: Claude Code starts hooks with `-ExecutionPolicy Bypass` by default [S3]. The exceptions are a policy set by your organization, or `CLAUDE_CODE_POWERSHELL_RESPECT_EXECUTION_POLICY=1`. If you run `context-warn.ps1` yourself in a window, Windows may still block it. Type `/hooks` in Claude Code to confirm it's listed.
 
 ### 8.7 AGENTS.md → CLAUDE.md without symlinks
 The kit's `CLAUDE.md` is one line, `@AGENTS.md`, so **no symlink is needed** [S7]. If you still want a link:
@@ -576,6 +589,12 @@ MIT. See [LICENSE](LICENSE).
 - [S17] Ollama: https://docs.ollama.com/api/anthropic-compatibility , https://docs.ollama.com/integrations/claude-code , https://docs.ollama.com/integrations/codex
 - [S18] https://tokenade.net/en/articles/best-claude-code-token-optimizers
 - [S19] Independent benchmark (one task, Claude Code 2.1.116, Apr 2026): https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+- [S20] Claude token counting (newer tokenizer): https://platform.claude.com/docs/en/build-with-claude/token-counting
+- [J1] JetBrains, Ponytail test: https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/
+- [J2] JetBrains, rtk test: https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/
+- [J3] JetBrains, caveman test: https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/
+- [J4] Kontext, "Exposing the Token Efficiency Illusion": https://kontext.security/blog/token-saving-tools-benchmark
+- [J5] Ponytail README, install guide, plugin manifest and hooks: https://github.com/DietrichGebert/ponytail
 - [W1] winget: https://learn.microsoft.com/en-us/windows/package-manager/winget/
 - [W2] Claude Code setup (Windows): https://code.claude.com/docs/en/setup
 - [W3] rtk Windows install: https://www.rtk-ai.app/docs/getting-started/installation/ , https://www.rtk-ai.app/docs/resources/troubleshooting/
