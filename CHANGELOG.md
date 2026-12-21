@@ -1,4 +1,15 @@
 # Changelog
+## [Unreleased] - 2026-12-21
+### Added
+- Section 4: Ponytail, and a table of independent tests from JetBrains, Kontext and Computing for Geeks. Sources [J1]-[J5], [S20].
+- Section 8.6: why the Windows hook doesn't need a PowerShell execution policy change.
+### Changed
+- Section 4 ranking: Ponytail enters at 4; rtk moves from 3 to 15 and caveman from 6 to 14, because independent tests found no reliable cost saving. The rows between them move up.
+- `context-warn` scripts: the 400 KB limit is now a setting at the top, with a note that it may be too low.
+- Section 8: the Windows scripts, except `ask-local.ps1`, are now marked as tested on Windows 11.
+### Fixed
+- `count-tokens` scripts (both versions): estimates were 30% to 58% too low for current Claude models. They now show one figure for Claude (2.5 characters per token) and one for other models (4), and report missing files.
+
 ## [Unreleased] - 2026-12-10
 ### Added
 - Added a clickable table of contents at the top of the README.
