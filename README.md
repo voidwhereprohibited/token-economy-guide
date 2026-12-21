@@ -296,7 +296,7 @@ If one session dominates, you stayed in it too long. Next time, write HANDOFF.md
 
 ## 8. Windows (PowerShell, copy-paste)
 
-⚠️ **Unverified:** the Windows scripts in this guide have not yet been tested on a real Windows machine. Please report problems (see CONTRIBUTING.md).
+**Tested on 21 Dec 2026** (Windows 11 Home, Windows PowerShell 5.1): `setup-universal.ps1`, `count-tokens.ps1` and `context-warn.ps1` ran correctly, and the warning hook worked inside Claude Code 2.1.354. ⚠️ **Unverified:** `ask-local.ps1` and the install commands below have not been tested. Please report problems (see CONTRIBUTING.md).
 
 Everything above should work on Windows. Use **PowerShell** (your prompt shows `PS C:\>`), not CMD. Scripts are in [`examples/windows/`](examples/windows/).
 
